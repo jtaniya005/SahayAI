@@ -1,0 +1,10 @@
+[project]
+name = "sahayai-backend"
+version = "2.0.0"
+description = "Evidence-backed government scheme guidance API"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"
