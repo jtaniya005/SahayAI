@@ -1,65 +1,100 @@
-# SahayAI — Rajasthan Scheme Guidance & Eligibility Portal
+# SahayAI
 
-## 1. Backend Setup (Terminal 1)
+**SahayAI** is a web portal that helps Rajasthan students, families, farmers, and senior citizens discover government welfare schemes, check their eligibility transparently, browse major Rajasthan exams, and track required application documents.
+
+The interface opens in **English** by default and lets users switch to **Hindi** anytime.
+
+> **Disclaimer:** SahayAI is an independent guidance portal, not an official government website. Always verify final eligibility rules and exam dates on the relevant official portal.
+
+---
+
+## What It Does
+
+- **Check Eligibility** — Answer a few simple questions (group, domicile, income, optional marks/age/category) to see whether a scheme is **Likely Eligible**, **Need More Info**, or **Not Eligible**, with rule-by-rule reasons.
+- **Browse Schemes** — Search and filter published Rajasthan government schemes by category, save bookmarks, view required documents, and open official apply links.
+- **Rajasthan Exams Directory** — Browse major exams across RPSC, RSSB, RBSE, Rajasthan Police, and Rajasthan High Court with qualification, age limit, exam pattern, and official portal links.
+- **My Checklist** — Tick off documents as you prepare them before applying. Logged-in users keep their checklist, bookmarks, profile, and check history synced.
+- **Floating Assistant** — Quick chat bubble at the bottom-right corner for answering questions about schemes and Rajasthan exams (sign in required to chat and save history).
+- **Admin Console (Admin / Reviewer only)** — Upload official PDF circulars, review drafted scheme proposals, manage trusted official sources, and publish or update schemes and exams.
+
+---
+
+## Project Structure
+
+```text
+SahayAI/
+├── backend/
+│   ├── app/
+│   │   ├── main.py           # FastAPI application entrypoint
+│   │   ├── core/             # Config, security, and middleware
+│   │   ├── db/               # Database layer (SQLite default, PostgreSQL ready)
+│   │   ├── schemas/          # Request/response models
+│   │   ├── services/         # Eligibility, schemes, exams, chat, documents, storage
+│   │   └── api/              # REST API routes under /api
+│   ├── supabase/
+│   │   └── schema.sql        # Optional PostgreSQL schema with RLS
+│   ├── tests/                # Pytest test suite
+│   ├── pyproject.toml
+│   └── requirements.txt
+└── frontend/
+    ├── src/
+    │   ├── components/       # UI views and floating chat widget
+    │   ├── App.jsx
+    │   ├── api.js
+    │   ├── i18n.js           # English / Hindi translations
+    │   └── styles.css
+    └── package.json
+```
+
+---
+
+## Prerequisites
+
+- **Python** 3.11+
+- **Node.js** 18+
+
+---
+
+## How to Run
+
+### 1. Start the Backend (Terminal 1)
+
 ```bash
 cd backend
 pip install -r requirements.txt
-# Open backend/.env and paste whichever API keys you want to enable (all optional)
 uvicorn app.main:app --reload
 ```
-- API Docs (Swagger UI): http://localhost:8000/docs
-- Health Check: http://localhost:8000/api/health
-- Integrations / Key Status (safe, never leaks values): http://localhost:8000/api/admin/integrations
 
-### Backend Structure
-```text
-backend/
-├── app/
-│   ├── main.py              # FastAPI app factory, lifespan, middleware, router mounting
-│   ├── core/                # config, security (scrypt + JWT), middleware (rate limit/headers)
-│   ├── db/                  # database connection & schema management (SQLite -> Postgres ready)
-│   ├── schemas/             # Pydantic request/response models
-│   ├── services/            # eligibility engine, schemes registry, LLM, chat, documents, translation
-│   └── api/
-│       ├── deps.py          # Auth/RBAC dependencies
-│       └── v1/
-│           ├── router.py    # Root API router
-│           └── endpoints/   # health, auth, schemes, user_data, chat, admin
-├── supabase/
-│   └── schema.sql           # Ready-to-run PostgreSQL schema + RLS enablement
-├── tests/                   # pytest suite (conftest, test_eligibility, test_api, test_supabase_adapters)
-├── pyproject.toml           # project metadata & pytest config
-└── requirements.txt
-```
+- API base URL: http://localhost:8000
+- Interactive API docs: http://localhost:8000/docs
+- Health check: http://localhost:8000/api/health
 
-### Supabase & Pinecone Setup (Optional)
-The backend runs on local SQLite + keyword retrieval out-of-the-box and automatically upgrades when configured in `backend/.env`:
-1. **Supabase Postgres**: Add `DATABASE_URL` (Connect → Session Pooler URI) — `init_db()` auto-creates tables, or run `backend/supabase/schema.sql` in the SQL Editor (includes Row Level Security).
-2. **Supabase Storage**: Add `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`), and `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`) for backend-only PDF uploads to the private `scheme-documents` bucket.
-3. **Pinecone RAG**: Add `PINECONE_API_KEY` and `PINECONE_INDEX` (create a dense cosine index with **dimension `1024`** for the default `multilingual-e5-large` model — supports Hindi, Hinglish & English with zero extra embedding keys). Published schemes auto-index on save/approve, deleted schemes auto-remove, and `POST /api/admin/rag/reindex` rebuilds the index.
+> **Environment file:** Copy `backend/.env.example` to `backend/.env` if you want to connect external services (such as a cloud database, document storage, or search). By default, the app runs locally with zero extra setup.
 
-## 2. Frontend Setup (Terminal 2, Node 18+)
+### 2. Start the Frontend (Terminal 2)
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-- Open http://localhost:5173
 
-## 3. API Keys Placeholder File
-All optional API key slots live in `backend/.env` (template at `backend/.env.example`):
-- **AI / LLM Providers**: `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`
-- **Voice & Translation**: `ELEVENLABS_API_KEY`, `GOOGLE_TRANSLATE_API_KEY`, `BHASHINI_API_KEY`, `BHASHINI_USER_ID`
-- **OCR / PDF**: `AZURE_DOC_INTEL_ENDPOINT`, `AZURE_DOC_INTEL_KEY`, `OCR_SPACE_API_KEY`
-- **Vector DB / Search**: `PINECONE_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`, `TAVILY_API_KEY`
-- **Database / Storage**: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CLOUDINARY_URL`
-- **Notifications**: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`
-- **Security / Monitoring**: `JWT_SECRET_KEY`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, `SENTRY_DSN`
+- Open the portal at: http://localhost:5173
 
-## 4. Run Tests & Production Build
+---
+
+## Tests & Production Build
+
+Run backend tests:
+
 ```bash
-cd backend && python -m pytest
-cd frontend && npm run build
+cd backend
+python -m pytest
 ```
 
-`backend/app/services/schemes.py` stays intentionally empty (no fabricated schemes bundled). Add verified official schemes via **Review Console** in the UI or `POST /api/admin/schemes`.
+Build the frontend for production:
+
+```bash
+cd frontend
+npm run build
+```
